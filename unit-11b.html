@@ -546,9 +546,36 @@ class Component extends DCLogic {
       }
     };
     document.addEventListener('click', this._onReveal, true);
+    this._onVid = (e) => {
+      const path = e.composedPath ? e.composedPath() : [e.target];
+      for (const n of path) {
+        if (!n || typeof n.getAttribute !== 'function') continue;
+        if (n.hasAttribute('data-vplay')) {
+          e.stopPropagation(); e.preventDefault();
+          const box = n.closest('[data-vid]');
+          if (box && !box.querySelector('iframe')) {
+            const f = document.createElement('iframe');
+            f.src = 'https://drive.google.com/file/d/' + box.getAttribute('data-vid') + '/preview';
+            f.setAttribute('allow', 'autoplay; fullscreen');
+            f.setAttribute('allowfullscreen', '');
+            f.style.cssText = 'position:absolute; inset:0; width:100%; height:100%; border:0; background:#000;';
+            box.appendChild(f);
+          }
+          return;
+        }
+      }
+    };
+    this._onVidSlide = (e) => {
+      const prev = e.detail && e.detail.previousSlide;
+      if (prev) prev.querySelectorAll('[data-vid] iframe').forEach((f) => f.remove());
+    };
+    document.addEventListener('click', this._onVid, true);
+    document.addEventListener('slidechange', this._onVidSlide);
   }
   componentWillUnmount() {
     document.removeEventListener('click', this._onReveal, true);
+    document.removeEventListener('click', this._onVid, true);
+    document.removeEventListener('slidechange', this._onVidSlide);
   }
 }
 

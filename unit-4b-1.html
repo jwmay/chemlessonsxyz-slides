@@ -338,7 +338,7 @@
       </div>
       <div style="flex:1.2; display:flex; flex-direction:column; gap:22px;">
         <div style="flex:1; background:#1c1c5e; border-radius:18px; padding:26px 36px; display:flex; align-items:center; gap:24px; font-size:34px; line-height:1.35;"><span style="font-size:48px; font-weight:800; color:#FFE003; min-width:70px; flex:none;">⚡</span><span>The <b style="color:#FFE003;">bond-dissociation energy</b> is the energy required to break a bond</span></div>
-        <div style="flex:1; background:#1c1c5e; border-radius:18px; padding:26px 36px; display:flex; align-items:center; gap:24px; font-size:34px; line-height:1.35;"><span style="font-size:48px; font-weight:800; color:#FFE003; min-width:70px; flex:none;">↑</span><span>Greater bond-dissociation energy <svg viewBox="0 0 60 20" style="width:1.3em; height:0.5em; vertical-align:middle; margin:0 0.12em; overflow:visible;" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10H55M45 2.5l10 7.5-10 7.5"/></svg> <b style="color:#FFE003;">stronger</b> bond</span></div>
+        <div style="flex:1; background:#1c1c5e; border-radius:18px; padding:26px 36px; display:flex; align-items:center; gap:24px; font-size:34px; line-height:1.35;"><span style="font-size:48px; font-weight:800; color:#FFE003; min-width:70px; flex:none;"><svg viewBox="-30 -30 60 60" style="width:1em; height:1em; vertical-align:middle; margin:0 0.06em; overflow:visible;" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"><path transform="rotate(-90)" d="M-25 0H25M15-7.5l10 7.5-10 7.5"/></svg></span><span>Greater bond-dissociation energy <svg viewBox="0 0 60 20" style="width:1.3em; height:0.5em; vertical-align:middle; margin:0 0.12em; overflow:visible;" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10H55M45 2.5l10 7.5-10 7.5"/></svg> <b style="color:#FFE003;">stronger</b> bond</span></div>
         <div style="flex:1; background:#1c1c5e; border-radius:18px; padding:26px 36px; display:flex; align-items:center; gap:24px; font-size:34px; line-height:1.35;"><span style="font-size:48px; font-weight:800; color:#FFE003; min-width:70px; flex:none;">+</span><span>As the number of bonds <b style="color:#FFE003;">increases</b>, the bond is stronger and harder to break</span></div>
       </div>
     </div>
@@ -579,9 +579,36 @@ class Component extends DCLogic {
       }
     };
     document.addEventListener('click', this._onReveal, true);
+    this._onVid = (e) => {
+      const path = e.composedPath ? e.composedPath() : [e.target];
+      for (const n of path) {
+        if (!n || typeof n.getAttribute !== 'function') continue;
+        if (n.hasAttribute('data-vplay')) {
+          e.stopPropagation(); e.preventDefault();
+          const box = n.closest('[data-vid]');
+          if (box && !box.querySelector('iframe')) {
+            const f = document.createElement('iframe');
+            f.src = 'https://drive.google.com/file/d/' + box.getAttribute('data-vid') + '/preview';
+            f.setAttribute('allow', 'autoplay; fullscreen');
+            f.setAttribute('allowfullscreen', '');
+            f.style.cssText = 'position:absolute; inset:0; width:100%; height:100%; border:0; background:#000;';
+            box.appendChild(f);
+          }
+          return;
+        }
+      }
+    };
+    this._onVidSlide = (e) => {
+      const prev = e.detail && e.detail.previousSlide;
+      if (prev) prev.querySelectorAll('[data-vid] iframe').forEach((f) => f.remove());
+    };
+    document.addEventListener('click', this._onVid, true);
+    document.addEventListener('slidechange', this._onVidSlide);
   }
   componentWillUnmount() {
     document.removeEventListener('click', this._onReveal, true);
+    document.removeEventListener('click', this._onVid, true);
+    document.removeEventListener('slidechange', this._onVidSlide);
   }
 }
 
